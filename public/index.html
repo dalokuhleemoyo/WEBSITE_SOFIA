@@ -228,18 +228,16 @@
 
         // --- MODAL CONTROL FUNCTIONS ---
         function openModal(bundle) {
-            // 1. Set the specific bundle name when the modal opens
-            bundleNameInput.value = bundle; 
-            document.getElementById('modal-title').textContent = "Ordering " + bundle + "!";
+    form.reset();
 
-            // 2. Reset fields and message on opening (Handles the clearing issue)
-            form.reset();
-            confirmationMessageModal.style.display = 'none';
-            confirmationMessageModal.className = '';
+    bundleNameInput.value = bundle;
+    document.getElementById('modal-title').textContent = "Ordering " + bundle + "!";
 
-            // 3. Display the modal
-            modal.style.display = "block";
-        }
+    confirmationMessageModal.style.display = 'none';
+    confirmationMessageModal.className = '';
+
+    modal.style.display = "block";
+}
 
         function closeModal() {
             modal.style.display = "none";
