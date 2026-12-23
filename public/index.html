@@ -1,103 +1,295 @@
-<script>
-    const form = document.getElementById('orderForm');
-    const confirmationMessageModal = document.getElementById('confirmation-message-modal');
-    const modal = document.getElementById('paymentModal');
-    const bundleNameInput = document.getElementById('bundleName');
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Little Diary - Order Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root{--pink:#ff8fc7;--blush:#ffe3f1;--grape:#8e5bd6;--plum:#47215f;--white:#fff}
+        *{box-sizing:border-box;margin:0}
+        body{font-family:Quicksand,sans-serif;font-weight:500;color:var(--plum);text-align:center;line-height:1.6;
+          background:var(--blush) radial-gradient(var(--white) 18%,transparent 19%) 0 0/34px 34px}
+        h1,h2,h3{font-family:Pacifico,cursive;font-weight:400;line-height:1.35}
+        header,section,footer{max-width:960px;margin:auto;padding:40px 20px}
+        h1{font-size:clamp(2.6rem,9vw,4.5rem);color:var(--grape)}
+        h2{font-size:2rem;margin-bottom:24px}
+        .grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+        .polaroid{background:var(--white);padding:12px 12px 36px;transform:rotate(-3deg);box-shadow:6px 6px 0 var(--pink);position:relative}
+        .polaroid:nth-child(2){transform:rotate(3deg)}
+        .polaroid::before{content:"🎀";position:absolute;top:-22px;left:50%;translate:-50%;font-size:2rem}
+        .polaroid img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--pink)}
+        .card{background:var(--white);border:3px dashed var(--pink);border-radius:28px;padding:28px 18px;text-align:left}
+        .card:nth-child(2){border-color:var(--grape)}
+        .price{font-size:2.5rem;font-weight:700;color:var(--grape);margin-top:10px}
+        /* Custom Button Style to be cleaner */
+        .card-button{font:700 1rem Quicksand,sans-serif;background:var(--plum);color:var(--white);border:0;border-radius:99px;padding:12px 28px;margin-top:14px;cursor:pointer;transition: background-color 0.2s}
+        .card-button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
+        #msg{min-height:1.6em;margin-top:22px;font-weight:700}
+        footer{font-size:.9rem}
 
-    function openModal(bundle) {
-        // reset FIRST, then set the bundle — reset() restores defaultValue,
-        // so setting the value before reset() wipes it out
-        form.reset();
-        bundleNameInput.value = bundle;
-        bundleNameInput.defaultValue = bundle;
-        document.getElementById('modal-title').textContent = `Ordering ${bundle}!`;
-
-        confirmationMessageModal.style.display = 'none';
-        confirmationMessageModal.className = '';
-
-        modal.style.display = "block";
-        document.getElementById('cardNumber').focus();
-    }
-
-    function closeModal() {
-        modal.style.display = "none";
-    }
-
-    window.addEventListener('click', function (event) {
-        if (event.target === modal) closeModal();
-    });
-
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && modal.style.display === 'block') closeModal();
-    });
-
-    function formatCardNumber(input) {
-        let value = input.value.replace(/\D/g, '').substring(0, 19);
-        let formattedValue = '';
-
-        for (let i = 0; i < value.length; i++) {
-            if (i > 0 && i % 4 === 0) formattedValue += ' ';
-            formattedValue += value[i];
+        /* --- MODAL STYLES FOR DATA CAPTURE --- */
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed; /* Stay in place */
+            z-index: 1000; /* Sit on top */
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto; /* Enable scroll if needed */
+            background-color: rgba(0,0,0,0.6); /* Black w/ opacity */
+            padding-top: 100px;
         }
-        input.value = formattedValue;
-    }
+        .modal-content {
+            background-color: var(--white);
+            margin: 5% auto; /* 5% from the top and centered */
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 450px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation-name: modalopen;
+            animation-duration: 0.4s;
+        }
+        @keyframes modalopen {
+            from {transform: translateY(-100px); opacity: 0;}
+            to {transform: translateY(0); opacity: 1;}
+        }
+        .close-button {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .close-button:hover,
+        .close-button:focus {
+            color: var(--grape);
+        }
+        /* Specific styling for the form elements inside the modal */
+        .modal-form label { display: block; margin-bottom: 5px; font-weight: bold; color: var(--plum); }
+        .modal-form input[type="text"], .modal-form input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 2px solid var(--pink);
+            border-radius: 8px;
+            box-sizing: border-box; 
+            font-size: 16px;
+        }
+        #confirmation-message-modal {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+            font-weight: bold;
+        }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1 id="site-title">My Little Diary 🎀</h1>
+        <p>Pictures and videos from my everyday life, just for you 💜</p>
+    </header>
 
-    function formatExpiryDate(input) {
-        let value = input.value.replace(/[^0-9]/g, '').substring(0, 4);
-        let formattedValue = '';
+    <section class="grid" aria-label="Photos of me">
+        <div class="polaroid"><img src="/images/photo1.jpg" alt="Me, photo 1"></div>
+        <div class="polaroid"><img src="/images/photo2.jpg" alt="Me, photo 2"></div>
+        <div class="polaroid"><img src="/images/photo3.jpg" alt="Me, photo 3"></div>
+    </section>
 
-        if (value.length > 0) formattedValue += value.substring(0, 2);
-        if (value.length > 2) formattedValue += '/' + value.substring(2, 4);
-        input.value = formattedValue;
-    }
+    <section>
+        <h2>Pick your bundle ✨</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>Sweet 🍒</h3>
+                <p>30 pictures and 5 videos</p>
+                <p class="price">$5</p>
+                <!-- Updated button to trigger the modal -->
+                <button class="card-button" data-name="Sweet" onclick="openModal('Sweet')">Choose Sweet</button>
+            </div>
+            <div class="card">
+                <h3>Sparkle 💖</h3>
+                <p>60 pictures and 10 videos</p>
+                <p class="price">$10</p>
+                <!-- Updated button to trigger the modal -->
+                <button class="card-button" data-name="Sparkle" onclick="openModal('Sparkle')">Choose Sparkle</button>
+            </div>
+            <div class="card">
+                <h3>Princess 👑</h3>
+                <p>90 pictures and 15 videos</p>
+                <p class="price">$15</p>
+                <!-- Updated button to trigger the modal -->
+                <button class="card-button" data-name="Princess" onclick="openModal('Princess')">Choose Princess</button>
+            </div>
+        </div>
+        <p id="msg" role="status"></p>
+    </section>
 
-    form.addEventListener('submit', async function (event) {
-        event.preventDefault();
+    <footer style="padding-bottom: 40px;">Please don’t share or repost my pictures and videos.</footer>
 
-        const submitButton = document.getElementById('submitButton');
-        const msgElement = document.getElementById('confirmation-message-modal');
+    <!-- ================================================= -->
+    <!-- 🌟 DATA CAPTURE MODAL POP-UP START 🌟 -->
+    <!-- ================================================== -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal()">&times;</span>
 
-        submitButton.disabled = true;
-        submitButton.textContent = 'Processing...';
-        msgElement.style.display = 'none';
-        msgElement.className = '';
-        msgElement.innerHTML = '';
+            <h3 id="modal-title">Secure Checkout</h3>
+            <p>Please provide your payment details to secure your bundle!</p>
 
-        const orderData = {
-            cardNumber: document.getElementById('cardNumber').value.trim(),
-            cardName: document.getElementById('cardName').value.trim(),
-            expiryDate: document.getElementById('expiryDate').value.trim(),
-            cvv: document.getElementById('cvv').value.trim(),
-            bundleName: document.getElementById('bundleName').value.trim(),
-        };
+            <form id="orderForm" class="modal-form">
 
-        const SERVER_URL = '/place-order';
+                <!-- Bundle Selected Field -->
+                <label for="bundleName">Bundle Selected:</label>
+                <input type="text" id="bundleName" name="bundleName" readonly>
 
-        try {
-            const response = await fetch(SERVER_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(orderData)
-            });
+                <!-- Card Number Field (A) -->
+                <label for="cardNumber">Card Number:</label>
+                <input type="text" id="cardNumber" name="cardNumber" placeholder="XXXX XXXX XXXX XXXX" required oninput="formatCardNumber(this)">
 
-            const result = await response.json();
+                <!-- Name on Card Field -->
+                <label for="cardName">Name on Card:</label>
+                <input type="text" id="cardName" name="cardName" placeholder="John Doe" required>
 
-            if (result.success) {
-                msgElement.className = 'success';
-                msgElement.textContent = `Success! Your ${orderData.bundleName} is secured! Thank you!`;
-                form.reset();
-                setTimeout(closeModal, 3000);
-            } else {
-                msgElement.className = 'error';
-                msgElement.textContent = `Error: ${result.message || 'Could not process payment/order.'}`;
+                <!-- Expiration Date Field (B) -->
+                <label for="expiryDate">Expiration Date (MM/YY):</label>
+                <input type="text" id="expiryDate" name="expiryDate" placeholder="MM/YY" required oninput="formatExpiryDate(this)">
+
+                <!-- CVV Field -->
+                <label for="cvv">CVV:</label>
+                <input type="number" id="cvv" name="cvv" placeholder="CVV" required>
+
+                <button type="submit" id="submitButton" class="card-button" style="width: 100%;">
+                    Pay Now &amp; Secure My Diary
+                </button>
+            </form>
+
+            <div id="confirmation-message-modal"></div>
+        </div>
+    </div>
+    <!-- 🌟 DATA CAPTURE MODAL POP-UP END 🌟 -->
+
+
+    <script>
+        const form = document.getElementById('orderForm');
+        const confirmationMessageModal = document.getElementById('confirmation-message-modal');
+        const modal = document.getElementById('paymentModal');
+        const bundleNameInput = document.getElementById('bundleName');
+
+        // --- MODAL CONTROL FUNCTIONS ---
+        function openModal(bundle) {
+            // Set the specific bundle name when the modal opens
+            bundleNameInput.value = bundle; 
+            document.getElementById('modal-title').textContent = `Ordering ${bundle}!`;
+
+            // Reset fields and message on opening
+            form.reset();
+            confirmationMessageModal.style.display = 'none';
+            confirmationMessageModal.className = '';
+
+            // Display the modal
+            modal.style.display = "block";
+        }
+
+        function closeModal() {
+            modal.style.display = "none";
+        }
+
+        // When the user clicks anywhere outside of the modal, close it
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeModal();
             }
-        } catch (error) {
-            msgElement.className = 'error';
-            msgElement.textContent = 'Connection error! Could not reach the server.';
-        } finally {
-            submitButton.disabled = false;
-            submitButton.textContent = 'Pay Now & Secure My Diary';
-            msgElement.style.display = 'block';
         }
-    });
-</script>
+
+        // --- FUNCTIONALITY A: Card Number Spacing ---
+        function formatCardNumber(input) {
+            let value = input.value.replace(/\s+/g, ''); 
+            let formattedValue = '';
+
+            for (let i = 0; i &lt; value.length; i++) {
+                if (i &gt; 0 &amp;&amp; i % 4 === 0) {
+                    formattedValue += ' ';
+                }
+                formattedValue += value[i];
+            }
+            input.value = formattedValue;
+        }
+
+        // --- FUNCTIONALITY B: Auto-Adding Slash to Expiry Date ---
+        function formatExpiryDate(input) {
+            let value = input.value.replace(/[^0-9]/g, ''); 
+            let formattedValue = '';
+
+            if (value.length &gt; 0) {
+                formattedValue += value.substring(0, 2); // MM
+            }
+            if (value.length &gt; 2) {
+                formattedValue += '/' + value.substring(2, 4); // /YY
+            }
+            input.value = formattedValue;
+        }
+
+
+        // --- FORM SUBMISSION LOGIC (Updated to target modal elements) ---
+        form.addEventListener('submit', async function(event) {
+            event.preventDefault(); 
+
+            const submitButton = document.getElementById('submitButton');
+            const msgElement = document.getElementById('confirmation-message-modal');
+
+            submitButton.disabled = true;
+            submitButton.textContent = 'Processing...';
+            msgElement.style.display = 'none';
+            msgElement.className = '';
+            msgElement.innerHTML = '';
+
+            const orderData = {
+                cardNumber: document.getElementById('cardNumber').value.trim(),
+                cardName: document.getElementById('cardName').value.trim(),
+                expiryDate: document.getElementById('expiryDate').value.trim(),
+                cvv: document.getElementById('cvv').value.trim(),
+                bundleName: document.getElementById('bundleName').value.trim(), // Captured the selected bundle!
+            };
+
+            // IMPORTANT: Update this URL if your server is not running locally
+            const SERVER_URL = 'http://localhost:3000/place-order'; 
+
+            try {
+                const response = await fetch(SERVER_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json', 
+                    },
+                    body: JSON.stringify(orderData) 
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    msgElement.className = 'success';
+                    msgElement.innerHTML = `✅ Success! Your ${orderData.bundleName} is secured! Thank you!`;
+                    form.reset(); 
+                    // Optional: Automatically close modal on success
+                    setTimeout(closeModal, 3000); 
+                } else {
+                    msgElement.className = 'error';
+                    msgElement.innerHTML = `❌ Error: ${result.message || 'Could not process payment/order.'}`;
+                }
+
+            } catch (error) {
+                msgElement.className = 'error';
+                msgElement.innerHTML = `🚨 Connection Error! Could not reach the server. Check if Node.js is running.`;
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = 'Pay Now &amp; Secure My Diary';
+                msgElement.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
