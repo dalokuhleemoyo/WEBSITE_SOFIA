@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Little Diary</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff8fc7;--blush:#ffe3f1;--grape:#8e5bd6;--plum:#47215f;--white:#fff}
+*{box-sizing:border-box;margin:0}
+body{font-family:Quicksand,sans-serif;font-weight:500;color:var(--plum);text-align:center;line-height:1.6;
+  background:var(--blush) radial-gradient(var(--white) 18%,transparent 19%) 0 0/34px 34px}
+h1,h2,h3{font-family:Pacifico,cursive;font-weight:400;line-height:1.35}
+header,section,footer{max-width:960px;margin:auto;padding:40px 20px}
+h1{font-size:clamp(2.6rem,9vw,4.5rem);color:var(--grape)}
+h2{font-size:2rem;margin-bottom:24px}
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.polaroid{background:var(--white);padding:12px 12px 36px;transform:rotate(-3deg);box-shadow:6px 6px 0 var(--pink);position:relative}
+.polaroid:nth-child(2){transform:rotate(3deg)}
+.polaroid::before{content:"🎀";position:absolute;top:-22px;left:50%;translate:-50%;font-size:2rem}
+.polaroid img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--pink)}
+.card{background:var(--white);border:3px dashed var(--pink);border-radius:28px;padding:28px 18px}
+.card:nth-child(2){border-color:var(--grape)}
+.price{font-size:3rem;font-weight:700;color:var(--grape)}
+button{font:700 1rem Quicksand,sans-serif;background:var(--plum);color:var(--white);border:0;border-radius:99px;padding:12px 28px;margin-top:14px;cursor:pointer}
+button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
+#msg{min-height:1.6em;margin-top:22px;font-weight:700}
+footer{font-size:.9rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>My Little Diary 🎀</h1>
+  <p>Pictures and videos from my everyday life, just for you 💜</p>
+</header>
+
+<section class="grid" aria-label="Photos of me">
+  <div class="polaroid"><img src="/images/photo1.jpg" alt="Me, photo 1"></div>
+  <div class="polaroid"><img src="/images/photo2.jpg" alt="Me, photo 2"></div>
+  <div class="polaroid"><img src="/images/photo3.jpg" alt="Me, photo 3"></div>
+</section>
+
+<section>
+  <h2>Pick your bundle ✨</h2>
+  <div class="grid">
+    <div class="card"><h3>Sweet 🍒</h3><p>30 pictures and 5 videos</p><p class="price">$5</p><button data-name="Sweet">Choose Sweet</button></div>
+    <div class="card"><h3>Sparkle 💖</h3><p>60 pictures and 10 videos</p><p class="price">$10</p><button data-name="Sparkle">Choose Sparkle</button></div>
+    <div class="card"><h3>Princess 👑</h3><p>90 pictures and 15 videos</p><p class="price">$15</p><button data-name="Princess">Choose Princess</button></div>
+  </div>
+  <p id="msg" role="status"></p>
+</section>
+
+<footer>Please don’t share or repost my pictures and videos.</footer>
+
+<script>
+document.querySelectorAll("button").forEach(b => b.onclick = () => {
+  document.getElementById("msg").textContent =
+    b.dataset.name + " isn’t on sale yet. Checkout is coming soon 🎀";
+});
+</script>
+</body>
+</html>
